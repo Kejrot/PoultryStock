@@ -8,6 +8,16 @@
 <h1>Dashboard Owner</h1>
 <p class="muted">Ringkasan penjualan, keuangan, persediaan, dan produksi PoultryStock.</p>
 
+<form method="GET" action="{{ route('dashboard') }}" class="owner-filter">
+    <div>
+        <label for="bulan">Bulan laporan</label>
+        <input type="month" id="bulan" name="bulan" value="{{ $bulanDipilih }}">
+    </div>
+    <button type="submit">Tampilkan Bulan</button>
+    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Bulan Ini</a>
+    <p class="muted">Filter berlaku untuk penjualan, pengeluaran, produksi, dan laporan barang rusak. Stok menunjukkan kondisi saat ini.</p>
+</form>
+
 <style>
     .owner-grid {
         display: grid;
@@ -89,6 +99,10 @@
         min-width: 180px;
     }
 
+    .owner-filter .muted {
+        margin: 0;
+    }
+
     .owner-panel h2 {
         margin-top: 0;
         font-size: 20px;
@@ -165,29 +179,21 @@
     </div>
 
     <div class="owner-card">
-        <div class="muted">Produksi Tercatat</div>
-        <h2>{{ number_format($totalProduksi ?? 0) }} kali</h2>
+        <div class="muted">Produksi Bulan Dipilih</div>
+        <h2>{{ number_format($totalProduksiPeriode ?? 0) }} kali</h2>
     </div>
 
     <div class="owner-card">
-        <div class="muted">Produk Bermasalah</div>
-        <h2>{{ number_format($totalProdukBermasalah ?? 0) }}</h2>
+        <div class="muted">Hasil Produksi Bulan Dipilih</div>
+        <h2>{{ number_format($hasilProduksiPeriode ?? 0, 2, ',', '.') }} kg</h2>
+    </div>
+
+    <div class="owner-card">
+        <div class="muted">Laporan Barang Rusak Bulan Dipilih</div>
+        <h2>{{ number_format($totalProdukBermasalahPeriode ?? 0) }}</h2>
     </div>
 
 </div>
-
-<form method="GET" action="{{ route('dashboard') }}" class="owner-filter">
-    <div>
-        <label for="tanggal_mulai">Tanggal mulai</label>
-        <input type="date" id="tanggal_mulai" name="tanggal_mulai" value="{{ $tanggalMulai }}">
-    </div>
-    <div>
-        <label for="tanggal_akhir">Tanggal akhir</label>
-        <input type="date" id="tanggal_akhir" name="tanggal_akhir" value="{{ $tanggalAkhir }}">
-    </div>
-    <button type="submit">Terapkan Filter</button>
-    <a class="btn btn-secondary" href="{{ route('dashboard') }}">Bulan Ini</a>
-</form>
 
 <section class="owner-panel">
     <h2>Tren Penjualan</h2>

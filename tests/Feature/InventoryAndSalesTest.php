@@ -421,6 +421,56 @@ class InventoryAndSalesTest extends TestCase
             ->assertSee('Ayam Utuh');
     }
 
+    public function test_owner_and_admin_can_filter_dashboard_production_by_month(): void
+    {
+        $owner = $this->user('owner');
+        $admin = $this->user('admin');
+
+        Produksi::create([
+            'kode_produksi' => 'PRD-MONTH-001',
+            'user_id' => $admin->id,
+            'tanggal' => '2026-11-15',
+            'target_produksi_kg' => 20,
+            'total_bahan_kg' => 22,
+            'total_hasil_kg' => 20,
+            'yield_persen' => 90.91,
+        ]);
+        Produksi::create([
+            'kode_produksi' => 'PRD-MONTH-002',
+            'user_id' => $admin->id,
+            'tanggal' => '2026-12-10',
+            'target_produksi_kg' => 5,
+            'total_bahan_kg' => 6,
+            'total_hasil_kg' => 5,
+            'yield_persen' => 83.33,
+        ]);
+        Produksi::create([
+            'kode_produksi' => 'PRD-MONTH-003',
+            'user_id' => $admin->id,
+            'tanggal' => '2026-12-20',
+            'target_produksi_kg' => 7,
+            'total_bahan_kg' => 8,
+            'total_hasil_kg' => 7,
+            'yield_persen' => 87.5,
+        ]);
+
+        foreach ([$owner, $admin] as $user) {
+            $this->actingAs($user)
+                ->get(route('dashboard', ['bulan' => '2026-12']))
+                ->assertOk()
+                ->assertSee('value="2026-12"', false)
+                ->assertSee('Produksi Bulan Dipilih')
+                ->assertSee('2 kali')
+                ->assertSee('12,00', false);
+
+            $this->get(route('dashboard', ['bulan' => '2026-11']))
+                ->assertOk()
+                ->assertSee('value="2026-11"', false)
+                ->assertSee('1 kali')
+                ->assertSee('20,00', false);
+        }
+    }
+
     public function test_admin_dashboard_compares_supplier_price_and_received_weight_for_date_range(): void
     {
         $admin = $this->user('admin');

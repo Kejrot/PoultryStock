@@ -200,12 +200,19 @@
     border-radius: 13px;
 }
 
-.supplier-comparison form {
+.dashboard-period-filter {
+    margin: 25px 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #E1EAE2;
+    border-radius: 13px;
+}
+
+.dashboard-period-filter form {
     display: flex;
     align-items: end;
     gap: 12px;
     flex-wrap: wrap;
-    margin: 15px 0;
 }
 
 .supplier-comparison table {
@@ -268,6 +275,19 @@
             Kelola data persediaan, pelanggan, supplier, serta transaksi dalam satu halaman.
         </p>
     </div>
+
+    <section class="dashboard-period-filter">
+        <h2>Filter Bulan Dashboard</h2>
+        <p class="muted">Filter berlaku untuk penjualan, penerimaan supplier, produksi, dan laporan barang rusak. Stok menunjukkan kondisi saat ini.</p>
+        <form method="GET" action="{{ route('dashboard') }}">
+            <div>
+                <label for="bulan">Bulan laporan</label>
+                <input type="month" id="bulan" name="bulan" value="{{ $bulanDipilih }}">
+            </div>
+            <button type="submit">Tampilkan Bulan</button>
+            <a href="{{ route('dashboard') }}" class="btn btn-secondary">Bulan Ini</a>
+        </form>
+    </section>
 
     <!-- RINGKASAN PERSEDIAAN -->
     <div class="dashboard-section-title">Ringkasan Persediaan</div>
@@ -363,21 +383,28 @@
 
     </div>
 
+    <div class="dashboard-section-title">Ringkasan Produksi Bulan Dipilih</div>
+
+    <div class="dashboard-cards">
+        <div class="dashboard-card">
+            <div class="dashboard-label">Produksi Tercatat</div>
+            <div class="dashboard-value">{{ number_format($totalProduksiPeriode ?? 0) }} kali</div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-label">Hasil Produksi</div>
+            <div class="dashboard-value">{{ number_format($hasilProduksiPeriode ?? 0, 2, ',', '.') }} <span class="dashboard-unit">kg</span></div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-label">Laporan Barang Rusak</div>
+            <div class="dashboard-value">{{ number_format($totalProdukBermasalahPeriode ?? 0) }}</div>
+        </div>
+    </div>
+
     <section class="supplier-comparison">
         <h2>Perbandingan Harga Supplier</h2>
-        <p class="muted">Harga/kg saat ini dibandingkan dengan total berat ayam yang diterima pada periode terpilih.</p>
-        <form method="GET" action="{{ route('dashboard') }}">
-            <div>
-                <label for="tanggal_mulai">Tanggal Mulai</label>
-                <input type="date" id="tanggal_mulai" name="tanggal_mulai" value="{{ $tanggalMulai }}">
-            </div>
-            <div>
-                <label for="tanggal_akhir">Tanggal Akhir</label>
-                <input type="date" id="tanggal_akhir" name="tanggal_akhir" value="{{ $tanggalAkhir }}">
-            </div>
-            <button type="submit">Terapkan Filter</button>
-            <a href="{{ route('dashboard') }}" class="btn btn-secondary">Bulan Ini</a>
-        </form>
+        <p class="muted">Harga/kg saat ini dibandingkan dengan total berat ayam yang diterima pada bulan terpilih.</p>
         @if($supplierComparison->isEmpty())
             <p class="muted">Belum ada data supplier.</p>
         @else

@@ -25,11 +25,19 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
+            'bulan' => 'nullable|date_format:Y-m',
             'tanggal_mulai' => 'nullable|date',
             'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
         ]);
 
-        [$tanggalMulai, $tanggalAkhir] = $this->dateRange($filters);
+        if (! empty($filters['bulan'])) {
+            $tanggalMulai = Carbon::createFromFormat('Y-m', $filters['bulan'])->startOfMonth();
+            $tanggalAkhir = $tanggalMulai->copy()->endOfMonth();
+        } else {
+            [$tanggalMulai, $tanggalAkhir] = $this->dateRange($filters);
+        }
+
+        $bulanDipilih = $tanggalMulai->format('Y-m');
         $role = auth()->user()->role;
 
         if ($role === 'admin') {
@@ -50,6 +58,11 @@ class DashboardController extends Controller
                     $supplier->total_kg_dikirim = (float) ($supplierKg[$supplier->id]->total_kg ?? 0);
                 });
 
+            $produksiPeriode = Produksi::whereDate('tanggal', '>=', $tanggalMulai->toDateString())
+                ->whereDate('tanggal', '<=', $tanggalAkhir->toDateString());
+            $produkBermasalahPeriode = KondisiProduk::whereDate('tanggal_catat', '>=', $tanggalMulai->toDateString())
+                ->whereDate('tanggal_catat', '<=', $tanggalAkhir->toDateString());
+
             $data = [
                 'totalBahanBaku' => BahanBaku::sum('stok_kg'),
                 'totalEkor' => BahanBaku::where('jenis_bahan', 'ayam_hidup')->sum('stok_ekor'),
@@ -61,9 +74,13 @@ class DashboardController extends Controller
                 'totalPenjualanPeriode' => Penjualan::whereDate('tanggal', '>=', $tanggalMulai->toDateString())
                     ->whereDate('tanggal', '<=', $tanggalAkhir->toDateString())
                     ->sum('total_harga'),
+                'totalProduksiPeriode' => (clone $produksiPeriode)->count(),
+                'hasilProduksiPeriode' => (float) (clone $produksiPeriode)->sum('total_hasil_kg'),
+                'totalProdukBermasalahPeriode' => (clone $produkBermasalahPeriode)->count(),
                 'supplierComparison' => $supplierComparison,
                 'tanggalMulai' => $tanggalMulai->toDateString(),
                 'tanggalAkhir' => $tanggalAkhir->toDateString(),
+                'bulanDipilih' => $bulanDipilih,
                 'aktivitas' => RiwayatAktivitas::with('user')
                     ->latest('tanggal_aktivitas')
                     ->take(8)
@@ -162,13 +179,21 @@ class DashboardController extends Controller
                 'bestSellingProducts' => $penjualanProduk,
                 'tanggalMulai' => $awal,
                 'tanggalAkhir' => $akhir,
+                'bulanDipilih' => $bulanDipilih,
                 'stokAyamMenipis' => $stokAyamMenipis,
                 'stokProdukMenipis' => $stokProdukMenipis,
                 'totalBahanBaku' => BahanBaku::sum('stok_kg'),
                 'totalEkor' => BahanBaku::where('jenis_bahan', 'ayam_hidup')->sum('stok_ekor'),
                 'totalProdukJadi' => StokProduk::sum('jumlah_kg'),
-                'totalProduksi' => Produksi::count(),
-                'totalProdukBermasalah' => KondisiProduk::count(),
+                'totalProduksiPeriode' => Produksi::whereDate('tanggal', '>=', $awal)
+                    ->whereDate('tanggal', '<=', $akhir)
+                    ->count(),
+                'hasilProduksiPeriode' => (float) Produksi::whereDate('tanggal', '>=', $awal)
+                    ->whereDate('tanggal', '<=', $akhir)
+                    ->sum('total_hasil_kg'),
+                'totalProdukBermasalahPeriode' => KondisiProduk::whereDate('tanggal_catat', '>=', $awal)
+                    ->whereDate('tanggal_catat', '<=', $akhir)
+                    ->count(),
                 'aktivitas' => RiwayatAktivitas::with('user')
                     ->latest('tanggal_aktivitas')
                     ->take(8)

@@ -42,6 +42,10 @@
         box-shadow: 0 3px 12px rgba(38, 59, 49, 0.04);
     }
 
+    .production-recent {
+        grid-column: 1 / -1;
+    }
+
     .card-label {
         color: #66776D;
         font-size: 13px;
@@ -152,7 +156,7 @@
             </div>
         </div>
 
-        <section class="production-card">
+        <section class="production-card production-recent">
             <h2 style="margin-top:0">Produksi Terbaru</h2>
             <div style="overflow-x:auto">
                 <table style="width:100%;border-collapse:collapse">
