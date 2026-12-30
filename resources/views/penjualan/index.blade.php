@@ -7,9 +7,14 @@
 <div class="actions" style="justify-content:space-between">
     <h1>Transaksi</h1>
 
-    <a href="{{ route('penjualan.create') }}" class="btn">
-        + Buat Transaksi
-    </a>
+    <div class="actions">
+        <a href="{{ route('penjualan.ayam-utuh.create') }}" class="btn btn-secondary">
+            + Transaksi Ayam Utuh
+        </a>
+        <a href="{{ route('penjualan.create') }}" class="btn">
+            + Transaksi Produk
+        </a>
+    </div>
 </div>
 
 @if(session('success'))

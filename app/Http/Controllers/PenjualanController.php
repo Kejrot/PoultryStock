@@ -42,15 +42,33 @@ class PenjualanController extends Controller
 
     public function create()
     {
+        return $this->transactionForm();
+    }
+
+    public function createWholeChicken()
+    {
+        return $this->transactionForm(true);
+    }
+
+    private function transactionForm(bool $wholeChickenOnly = false)
+    {
         $pelanggan = Pelanggan::where('is_active', true)
             ->orderBy('nama_perusahaan')
             ->get();
-        $produk = Produk::orderBy('nama_produk')->get();
+        $produkQuery = Produk::query()->orderBy('nama_produk');
+
+        if ($wholeChickenOnly) {
+            $produkQuery->where('satuan', 'ekor');
+        } else {
+            $produkQuery->where('satuan', '!=', 'ekor');
+        }
+
+        $produk = $produkQuery->get();
         $stok = StokProduk::whereIn('produk_id', $produk->pluck('id'))
             ->get()
             ->keyBy('produk_id');
 
-        return view('penjualan.create', compact('pelanggan', 'produk', 'stok'));
+        return view('penjualan.create', compact('pelanggan', 'produk', 'stok', 'wholeChickenOnly'));
     }
 
     public function store(Request $request)
@@ -77,6 +95,12 @@ class PenjualanController extends Controller
 
         foreach ($data['items'] as $index => $item) {
             $produk = $produkById[$item['produk_id']];
+
+            if ((float) $produk->harga_jual <= 0) {
+                throw ValidationException::withMessages([
+                    "items.$index.produk_id" => 'Harga jual '.$produk->nama_produk.' belum diatur. Perbarui harga di Data Produk sebelum membuat transaksi.',
+                ]);
+            }
 
             if ($produk->isSoldPerBird()) {
                 $weights = array_map(

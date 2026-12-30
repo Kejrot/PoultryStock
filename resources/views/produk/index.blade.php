@@ -81,12 +81,13 @@
                         </td>
 
                         <td>
-                            <strong>
-                                {{ number_format($totalStok, 2, ',', '.') }}
-                            </strong>
-                            kg
                             @if($item->isSoldPerBird())
-                                <br><strong>{{ number_format($totalEkor) }}</strong> ekor
+                                <strong>{{ number_format($totalEkor) }}</strong> ekor
+                                <small class="muted" style="display:block">
+                                    Berat ditentukan saat transaksi.
+                                </small>
+                            @else
+                                <strong>{{ number_format($totalStok, 2, ',', '.') }}</strong> kg
                             @endif
                         </td>
 

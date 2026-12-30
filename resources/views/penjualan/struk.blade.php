@@ -62,9 +62,14 @@
                         <td>{{ $detail->produk->nama_produk ?? '-' }}</td>
                         <td>
                             @if($detail->jumlah_ekor > 0)
-                                {{ $detail->jumlah_ekor }} ekor
-                                ({{ implode(', ', array_map(fn ($weight) => number_format($weight, 2, ',', '.') . ' kg', $detail->berat_per_ekor ?? [])) }})
-                                <br>Total {{ number_format($detail->jumlah_kg, 2, ',', '.') }} kg
+                                @foreach($detail->berat_per_ekor ?? [] as $index => $weight)
+                                    <div>
+                                        Ekor {{ $index + 1 }}: {{ number_format($weight, 2, ',', '.') }} kg
+                                        × Rp {{ number_format($detail->harga_per_kg, 0, ',', '.') }}
+                                        = Rp {{ number_format($weight * $detail->harga_per_kg, 0, ',', '.') }}
+                                    </div>
+                                @endforeach
+                                <strong>{{ $detail->jumlah_ekor }} ekor · total {{ number_format($detail->jumlah_kg, 2, ',', '.') }} kg</strong>
                             @else
                                 {{ number_format($detail->jumlah_kg, 2, ',', '.') }} kg
                             @endif

@@ -114,6 +114,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/transaksi/create', [PenjualanController::class, 'create'])
             ->name('penjualan.create');
 
+        Route::get('/transaksi/ayam-utuh/create', [PenjualanController::class, 'createWholeChicken'])
+            ->name('penjualan.ayam-utuh.create');
+
         Route::post('/transaksi', [PenjualanController::class, 'store'])
             ->name('penjualan.store');
 

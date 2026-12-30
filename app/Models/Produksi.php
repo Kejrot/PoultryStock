@@ -9,6 +9,10 @@ protected $table = 'produksi';
 
     protected $guarded = [];
 
+    protected $casts = [
+        'tanggal' => 'date',
+    ];
+
     public function pemakaianBahanBaku(): HasMany
     {
         return $this->hasMany(PemakaianBahanBaku::class, 'produksi_id');

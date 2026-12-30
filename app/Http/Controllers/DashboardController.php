@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BahanBaku;
 use App\Models\DetailPenerimaan;
 use App\Models\DetailPenjualan;
+use App\Models\KematianAyam;
 use App\Models\KondisiProduk;
 use App\Models\Pelanggan;
 use App\Models\Penerimaan;
@@ -81,6 +82,14 @@ class DashboardController extends Controller
                 $query->where('jenis_bahan', 'ayam_hidup');
             });
 
+            $ayamMatiBulanIni = KematianAyam::query()
+                ->join('detail_penerimaan', 'kematian_ayam.detail_penerimaan_id', '=', 'detail_penerimaan.id')
+                ->join('bahan_baku', 'detail_penerimaan.bahan_baku_id', '=', 'bahan_baku.id')
+                ->where('bahan_baku.jenis_bahan', 'ayam_hidup')
+                ->whereDate('kematian_ayam.tanggal_catat', '>=', $awalBulan)
+                ->whereDate('kematian_ayam.tanggal_catat', '<=', $akhirBulan)
+                ->sum('kematian_ayam.jumlah_mati');
+
             $produksiBulanIni = Produksi::whereDate('tanggal', '>=', $awalBulan)
                 ->whereDate('tanggal', '<=', $akhirBulan);
 
@@ -90,7 +99,7 @@ class DashboardController extends Controller
                 'totalProdukJadi' => StokProduk::sum('jumlah_kg'),
                 'totalProduksi' => Produksi::count(),
                 'ayamDiterimaBulanIni' => (int) (clone $penerimaanAyam)->sum('jumlah_ekor'),
-                'ayamMatiBulanIni' => (int) (clone $penerimaanAyam)->sum('jumlah_mati'),
+                'ayamMatiBulanIni' => (int) $ayamMatiBulanIni,
                 'beratAyamDiterimaBulanIni' => (float) (clone $penerimaanAyam)->sum('berat_kg'),
                 'produksiBulanIni' => (clone $produksiBulanIni)->count(),
                 'hasilProduksiBulanIni' => (float) (clone $produksiBulanIni)->sum('total_hasil_kg'),

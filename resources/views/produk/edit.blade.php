@@ -24,20 +24,23 @@
             <option value="ekor" {{ old('satuan', $item->satuan) === 'ekor' ? 'selected' : '' }}>Ekor (ayam utuh)</option>
         </select>
 
-        <label>Harga Jual Default (Rp/Kg)</label>
+        <label>Harga Jual (Rp/Kg)</label>
         <input type="number" name="harga_jual"
             value="{{ old('harga_jual', $item->harga_jual) }}"
             min="0" step="0.01" required>
+        <small class="muted">Ubah harga dasar per kg di sini. Harga ayam utuh per ekor dihitung dari berat saat transaksi.</small>
+        @error('harga_jual') <small style="display:block;color:#b42318">{{ $message }}</small> @enderror
 
         <label>Batas Minimum Stok (Kg)</label>
         <input type="number" name="batas_minimum_kg"
             value="{{ old('batas_minimum_kg', $item->batas_minimum_kg) }}"
             min="0" step="0.01" required>
 
-        <label>Atur Stok Berat (Kg)</label>
+        <label>Atur Total Berat Stok (Kg)</label>
         <input type="number" name="stok_kg"
             value="{{ old('stok_kg', $stok->jumlah_kg ?? 0) }}"
             min="0" step="0.01" required>
+        <small class="muted">Untuk ayam utuh, ini total berat stok internal untuk validasi persediaan; berat setiap ekor ditentukan saat transaksi.</small>
 
         <div id="stokEkorField" style="display:{{ old('satuan', $item->satuan) === 'ekor' ? 'block' : 'none' }}">
             <label>Atur Stok Ayam Utuh (Ekor)</label>
