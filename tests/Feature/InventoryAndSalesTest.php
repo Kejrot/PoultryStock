@@ -13,12 +13,23 @@ use App\Models\Produksi;
 use App\Models\StokProduk;
 use App\Models\Supplier;
 use App\Models\User;
+use Database\Seeders\ProdukSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class InventoryAndSalesTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_product_seeder_uses_bird_unit_for_whole_chicken(): void
+    {
+        $this->seed(ProdukSeeder::class);
+
+        $this->assertDatabaseHas('produk', [
+            'nama_produk' => 'Ayam Utuh',
+            'satuan' => 'ekor',
+        ]);
+    }
 
     public function test_receiving_weight_is_calculated_from_live_birds_and_master_average(): void
     {

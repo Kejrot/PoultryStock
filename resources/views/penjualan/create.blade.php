@@ -9,7 +9,7 @@
         <h1>{{ $wholeChickenOnly ? 'Transaksi Ayam Utuh' : 'Buat Transaksi' }}</h1>
         <p class="muted">
             {{ $wholeChickenOnly
-                ? 'Masukkan jumlah ekor, lalu pilih atau ketik berat aktual masing-masing ayam. Harga setiap ekor dihitung otomatis dari berat × harga per kg.'
+                ? 'Isi berat aktual ayam pertama, lalu tekan + Tambah 1 ekor untuk ayam berikutnya. Harga setiap ekor dihitung otomatis dari berat × harga per kg.'
                 : 'Catat penjualan, pembayaran, dan pengurangan stok produk.' }}
         </p>
     </div>
@@ -76,9 +76,9 @@
         <h2>{{ $wholeChickenOnly ? 'Ayam Utuh yang Dijual' : 'Produk yang Dijual' }}</h2>
         <p class="muted">
             @if($wholeChickenOnly)
-                Harga/kg mengikuti Data Produk. Masukkan jumlah ekor untuk mengisi berat aktual masing-masing ayam; subtotal dihitung otomatis berdasarkan total kg.
+                Harga/kg mengikuti Data Produk. Isi berat aktual tiap ekor secara terpisah; tekan tombol tambah untuk menambahkan ayam, dan subtotal dihitung otomatis.
             @else
-                Harga/kg selalu mengikuti Data Produk. Untuk ayam utuh, masukkan berat aktual masing-masing ekor.
+                Harga/kg selalu mengikuti Data Produk.
             @endif
         </p>
 
